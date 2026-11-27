@@ -1,0 +1,720 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flip 7 - Computer Opponent</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            gap: 20px;
+            font-family: Arial, sans-serif;
+
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+        }
+		.header-area{
+			width: 500px;
+			height: 200px;
+			position: absolute;
+			top: 30px;
+			
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+		}
+		.computer-area {
+			width: 1000px;
+			height: 250px;
+			background-color: white;
+			position: absolute;
+			top: 250px;
+
+			display: flex;
+			flex-direction: row;
+			justify-content: center;
+			align-items: center;
+			gap: 20px;
+		}
+		.user-entry-area {
+			width: 1000px;
+			height: 250px;
+			background-color: white;
+			position: absolute;
+			top: 520px;
+
+			justify-content: center;
+			gap: 15px;
+
+			display: flex;
+			flex-direction: column;
+		}
+
+		.card {
+			width: 125px;
+			aspect-ratio: 5 / 7;
+			height: auto;
+			flex-shrink: 1;
+			min-width: 0;
+
+			background-color: #539fbd;
+			border: 1px solid white;
+			border-radius: 12px;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+
+			display: flex;
+			justify-content: center;
+			align-items: center;
+
+			font-size: 72px;
+			font-weight: bold;
+			color: white;
+		}
+		.card2 {
+			width: 125px;
+			aspect-ratio: 5 / 7;
+			height: auto;
+			flex-shrink: 1;
+			min-width: 0;
+
+			background-color: #539fbd;
+			border: 1px solid white;
+			border-radius: 12px;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+			
+			display: flex;
+			justify-content: center;
+			align-items: center;
+
+			font-size: 24px;
+			font-weight: bold;
+			color: white;
+			text-align: center;
+		}
+		.card-inactive {
+			background-color: #d3d3d3;
+			color: #777;
+			box-shadow: none;
+		}
+
+        button {
+            font-size: 16px;
+            cursor: pointer;
+			height: 70px;
+			width: 50px;
+			text-align: center;
+			border: 1px solid #ccc;
+			border-radius: 10px;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+			background-color: #ebebeb;
+        }
+		.button2 {
+            font-size: 16px;
+            cursor: pointer;
+			height: 70px;
+			width: 150px;
+			text-align: center;
+			border: 1px solid #ccc;
+			border-radius: 10px;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+			background-color: #ebebeb;
+		}
+		.button-row {
+			display: flex;
+			justify-content: center;
+			gap: 20px;
+		}
+		.game-controls-div {
+			position: absolute;
+			right: 2%;
+			top: 80px;
+			height: 600px;
+			width: 220px;
+			border: 2px solid magenta;
+			
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 15px;
+		}
+		.data-controls-div {
+			position: absolute;
+			left: 2%;
+			top: 250px;
+			height: 250px;
+			width: 220px;
+			
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 15px;
+		}
+		select {
+			font-size: 16px;
+            cursor: pointer;
+			height: 30px;
+			width: 150px;
+			text-align: center;
+			border: 1px solid #ccc;
+			border-radius: 10px;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+			background-color: #ebebeb;
+		}
+		.popup-overlay {
+			display: none;
+
+			position: fixed;
+			top: 0;
+			left: 0;
+
+			width: 100%;
+			height: 100%;
+
+			background-color: rgba(0, 0, 0, 0.5);
+
+			justify-content: center;
+			align-items: center;
+
+			z-index: 1000;
+		}
+
+		.error-fixing-popup-window {
+			width: 400px;
+			padding: 25px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 15px;
+
+			background-color: white;
+			border-radius: 15px;
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+			text-align: center;
+		}
+    </style>
+</head>
+
+<body>
+
+	<div class="header-area">
+		<h2><span id="currentScore">0</span> points / <span id="totalScore">0</span> total points</h2>
+		<h1><i><span id="computerDisposition">HIT</span></i></h1>
+	</div>
+
+    <div class="computer-area" id="computerArea">
+    </div>
+	
+	<div class="game-controls-div">
+		<button class="button2" onclick="clearCards()">Clear Cards</button>
+		<button class="button2" onclick="location.reload()">New Game</button>
+		<button class="button2" onclick="manuallyFixError()">Fix Error</button>
+	</div>
+	
+	<div class="data-controls-div">
+		<select id="boldness" onchange="setPersonality()">
+			<option value="100">Conservative</option>
+			<option value="200" selected>Average</option>
+			<option value="300">Aggressive</option>
+		</select>
+	</div>
+	
+	<div class="user-entry-area" id="userEntryArea">
+	
+		<div class="button-row">
+			<button onclick="addCard(0)">0</button>
+			<button onclick="addCard(1)">1</button>
+			<button onclick="addCard(2)">2</button>
+			<button onclick="addCard(3)">3</button>
+			<button onclick="addCard(4)">4</button>
+			<button onclick="addCard(5)">5</button>
+			<button onclick="addCard(6)">6</button>
+			<button onclick="addCard(7)">7</button>
+			<button onclick="addCard(8)">8</button>
+			<button onclick="addCard(9)">9</button>
+			<button onclick="addCard(10)">10</button>
+			<button onclick="addCard(11)">11</button>
+			<button onclick="addCard(12)">12</button>
+		</div>
+
+		<div class="button-row">
+			<button class="button2" onclick="addCard('Freeze')">Freeze</button>
+			<button class="button2" onclick="addCard('Flip Three')">Flip Three</button>
+			<button class="button2" onclick="addCard('Second Chance')">Second Chance</button>
+		</div>
+
+		<div class="button-row">
+			<button onclick="addCard('+2')">+2</button>
+			<button onclick="addCard('+4')">+4</button>
+			<button onclick="addCard('+6')">+6</button>
+			<button onclick="addCard('+8')">+8</button>
+			<button onclick="addCard('+10')">+10</button>
+			<button onclick="addCard('x2')">x2</button>
+		</div>
+			
+	</div>
+	
+	<div class="popup-overlay" id="popupOverlay">
+
+		<div class="error-fixing-popup-window">
+
+			<button class="button2" onclick="closePopup()">Close</button>
+			<button class="button2" onclick="manuallyAdjustTotalScore()">Adjust total score</button>
+			<button class="button2" onclick="startCardRemoval()">Remove a card</button>
+
+		</div>
+
+	</div>
+
+    <script>
+
+		let playedCards = [];
+		let allCards = [];
+		let remainingCards = [];
+		let flipThreeRemaining = 0;
+		let isBusted = false;
+		let score = 0;
+		let totalScore = 0;
+		let boldness = 300;
+		let probability = 0;
+		let probabilityLimit = 0;
+		let numberCardCount = 0;
+		let probabilityBonus = 0;
+		let selectingCardToRemove = false;
+
+		function buildDeck() {
+			// Create the complete deck
+			allCards = [];
+
+			for (let number = 0; number <= 12; number++) {
+
+				let quantity = number === 0 ? 1 : number;
+
+				for (let i = 0; i < quantity; i++) {
+					allCards.push(number);
+				}
+			}
+
+			// Add modifier and action cards
+			const specialCards = {
+				"+2": 1,
+				"+4": 1,
+				"+6": 1,
+				"+8": 1,
+				"+10": 1,
+				"x2": 1,
+				"Freeze": 3,
+				"Flip Three": 3,
+				"Second Chance": 3
+			};
+
+			for (const [card, quantity] of Object.entries(specialCards)) {
+				for (let i = 0; i < quantity; i++) {
+					allCards.push(card);
+				}
+			}
+			
+			remainingCards = [...allCards];
+		}
+
+		function addCard(cardText) {
+
+			const isDuplicate = typeof cardText === "number" &&
+				playedCards.includes(cardText);
+
+			playedCards.push(cardText);
+			console.log(playedCards);
+
+			numberCardCount = playedCards.filter(card =>
+				typeof card === "number"
+				).length;
+
+			calculateScore();
+			
+			const cardIndex = remainingCards.indexOf(cardText);
+
+			if (cardIndex !== -1) {
+				remainingCards.splice(cardIndex, 1); //removes one copy of cardText
+			}
+
+			const card = document.createElement("div");
+
+			if (
+				cardText === "Freeze" ||
+				cardText === "Flip Three" ||
+				cardText === "Second Chance"
+			) {
+				card.classList.add("card2");
+			} else {
+				card.classList.add("card");
+			}
+
+			card.textContent = cardText;
+			card.cardValue = cardText;
+
+			document.getElementById("computerArea").appendChild(card);
+			
+			// Start a new Flip Three sequence
+			if (cardText === "Flip Three") {
+				flipThreeRemaining = 3;
+			}
+
+			// Count down each card played during the sequence
+			else if (flipThreeRemaining > 0) {
+				flipThreeRemaining--;
+
+				// Gray out Flip Three when all three cards have been played
+				if (flipThreeRemaining === 0) {
+					grayOutCard("Flip Three");
+				}
+			}
+			
+			calculateDuplicateProbability();
+			
+			if (isDuplicate) {
+
+				if (playedCards.includes("Second Chance")) {
+
+					card.classList.add("card-inactive");
+					grayOutCard("Second Chance");
+
+					removeCardFromPlayed(cardText);
+					removeCardFromPlayed("Second Chance");
+					
+					numberCardCount = playedCards.filter(card =>
+						typeof card === "number"
+					).length;
+					
+					calculateScore();
+					updateDisposition();
+
+				} else {
+
+					isBusted = true;
+					highlightDuplicateCards(cardText, card);
+					updateDisposition();
+
+				}
+
+			} else {
+				updateDisposition();
+			}
+
+		}
+		
+		function grayOutCard(cardText) {
+
+			const cards = document.getElementById("computerArea").children;
+
+			for (const card of cards) {
+
+				if (
+					card.textContent === String(cardText) &&
+					!card.classList.contains("card-inactive")
+				) {
+					card.classList.add("card-inactive");
+					break;
+				}
+			}
+		}
+
+		function removeCardFromPlayed(cardText) {
+
+			const index = playedCards.indexOf(cardText);
+
+			if (index !== -1) {
+				playedCards.splice(index, 1);
+			}
+		}
+	
+		function calculateDuplicateProbability() {
+
+			// Get the unique number cards currently on the board
+			const boardNumbers = [...new Set(
+				playedCards.filter(card =>
+					typeof card === "number"
+				)
+			)];
+
+			// Count how many matching cards remain in the deck
+			let matchingCards = remainingCards.filter(card =>
+				boardNumbers.includes(card)
+			);
+
+			// Calculate probability
+			probability =
+				(matchingCards.length / remainingCards.length) * 100;
+
+		}
+	
+		function updateDisposition() {
+
+			const disposition = document.getElementById("computerDisposition");
+
+			disposition.style.color = "black";
+
+			if (isBusted) {
+				disposition.textContent = "BUST";
+				disposition.style.color = "red";
+			}
+			else if (playedCards.includes("Freeze")) {
+				disposition.textContent = "STAND";
+			}
+			else if (numberCardCount >= 7) {
+				disposition.textContent = "STAND";
+			}
+			else if (flipThreeRemaining > 0) {
+				disposition.textContent = "(waiting for " + flipThreeRemaining + " cards)";
+			}
+			else if (playedCards.includes("Second Chance")) {
+				disposition.textContent = "HIT";
+			}
+			else if (numberCardCount === 0) {
+				disposition.textContent = "HIT";
+			}
+			else if (totalScore + score >= 200) {
+				disposition.textContent = "STAND";
+			}
+			else if (probability <= probabilityLimit){
+				disposition.textContent = "HIT";
+			} else {
+				disposition.textContent = "STAND";
+			}
+		}
+		
+		function highlightDuplicateCards(cardText, newCard) {
+
+			const cards = document.getElementById("computerArea").children;
+
+			for (const card of cards) {
+
+				if (
+					card.textContent === String(cardText) &&
+					card !== newCard &&
+					!card.classList.contains("card-inactive")
+				) {
+					card.style.color = "red";
+					break;
+				}
+			}
+
+			newCard.style.color = "red";
+		}
+		
+		function calculateScore() {
+
+			// Add up all number cards
+			score = playedCards
+				.filter(card => typeof card === "number")
+				.reduce((total, card) => total + card, 0);
+
+			// Apply x2 multiplier
+			if (playedCards.includes("x2")) {
+				score *= 2;
+			}
+
+			// Add modifier cards
+			playedCards.forEach(card => {
+
+				if (typeof card === "string" && card.startsWith("+")) {
+					score += Number(card.substring(1));
+				}
+
+			});
+			// Add 7-card bonus
+			if (numberCardCount === 7) {
+				score += 15;							
+			}
+			// Display the score
+			document.getElementById("currentScore").textContent = score;
+			document.getElementById("totalScore").textContent = totalScore;
+			
+			setPersonality();
+		}
+		
+		function clearCards() {
+			
+			if (isBusted === false) {
+
+				totalScore += score;
+				
+			}
+			
+			score = 0;
+			playedCards = [];
+			numberCardCount = 0;
+			calculateScore();
+			document.getElementById("computerArea").innerHTML = "";
+			buildDeck();
+			isBusted = false;
+			flipThreeRemaining = 0;
+			updateDisposition();
+				
+		}
+		
+		function setPersonality() {
+
+			boldness = Number(document.getElementById("boldness").value);
+			probabilityBonus = Math.exp(0.3 * numberCardCount);
+
+			probabilityLimit = 100;
+
+			if (score > 0) {
+				probabilityLimit = -25 - 25 * Math.log(score / boldness)
+					+ probabilityBonus;
+			}
+
+			probabilityLimit = Math.max(0, Math.min(100, probabilityLimit));
+			
+			console.log("Duplicate Number Probability: " + probability.toFixed(2) + "%");
+			console.log("7-card incentive bonus: " + probabilityBonus.toFixed(2) + "%");
+			console.log("Maximum acceptable bust probability: " + probabilityLimit.toFixed(2) + "%");
+
+		}
+	
+		function manuallyFixError() {
+			openPopup();
+		}
+		
+		function openPopup() {
+			document.getElementById("popupOverlay").style.display = "flex";
+		}
+
+		function closePopup() {
+			document.getElementById("popupOverlay").style.display = "none";
+		}
+		
+		function manuallyAdjustTotalScore() {
+
+			// Don't create another field if one already exists
+			if (document.getElementById("newTotalScore")) {
+				return;
+			}
+
+			const entry = document.createElement("input");
+
+			entry.type = "number";
+			entry.id = "newTotalScore";
+			entry.placeholder = "Enter new total score...";
+
+			document.querySelector(".error-fixing-popup-window").appendChild(entry);
+
+			entry.addEventListener("keydown", function(event) {
+
+				if (event.key === "Enter") {
+
+					totalScore = Number(entry.value);
+
+					calculateScore();
+					updateDisposition();
+
+					entry.remove();
+					closePopup();
+
+				}
+
+			});
+
+		}
+	
+		function startCardRemoval() {
+
+			closePopup();
+
+			selectingCardToRemove = true;
+
+			const disposition = document.getElementById("computerDisposition");
+			disposition.textContent = "SELECT A CARD";
+
+			const cards = document.getElementById("computerArea").children;
+
+			for (const card of cards) {
+				card.style.cursor = "pointer";
+			}
+
+		}
+		
+		function removeSelectedCard(card) {
+
+			const cardValue = card.cardValue;
+			
+			if (cardValue === "Flip Three") {
+				flipThreeRemaining = 0;
+			}
+
+			// Remove one occurrence from playedCards, if present
+			removeCardFromPlayed(cardValue);
+
+			// Return the card to the deck
+			remainingCards.push(cardValue);
+
+			// Remove the displayed card
+			card.remove();
+
+			// Recalculate the number of number cards
+			numberCardCount = playedCards.filter(card =>
+				typeof card === "number"
+			).length;
+
+			// Check whether any duplicate numbers remain
+			const numbers = playedCards.filter(card =>
+				typeof card === "number"
+			);
+
+			isBusted = numbers.some((number, index) =>
+				numbers.indexOf(number) !== index
+			);
+
+			// Restore the normal card colors
+			const cards = document.getElementById("computerArea").children;
+
+			for (const remainingCard of cards) {
+				remainingCard.style.color =
+					remainingCard.classList.contains("card-inactive") ? "#777" : "white";
+
+				remainingCard.style.cursor = "default";
+			}
+
+			// Recalculate everything
+			calculateDuplicateProbability();
+			calculateScore();
+			updateDisposition();
+
+		}
+			
+		document.getElementById("computerArea").addEventListener("click", function(event) {
+
+			if (!selectingCardToRemove) {
+				return;
+			}
+
+			const card = event.target.closest(".card, .card2");
+
+			if (!card) {
+				return;
+			}
+
+			selectingCardToRemove = false;
+
+			removeSelectedCard(card);
+
+		});
+			
+		buildDeck();
+		setPersonality();
+		
+	</script>
+
+</body>
+</html>
